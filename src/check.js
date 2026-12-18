@@ -75,6 +75,15 @@ export async function check(reader, { store = 'play', previous = null, checkScri
   }, findings);
 }
 
+// The app in words: a heading and one line of facts. Used by every output.
+export function describe({ app: a, store, link }) {
+  if (a.kind === 'listing') return { title: `${a.title} (${a.package})`, facts: ['Google Play page', a.developer && `by ${a.developer}`, a.version && `version ${a.version}`, a.updated && `updated ${a.updated}`, a.installs && `${a.installs} downloads`].filter(Boolean).join(', ') };
+  return {
+    title: `${a.package} ${a.versionName} (${a.versionCode})`,
+    facts: `${a.kind.toUpperCase()}, ${mb(a.size)}, Android SDK ${a.minSdk} to ${a.targetSdk}, checked for ${store === 'play' ? 'Google Play' : 'HUAWEI AppGallery'}${link ? `, from ${link.address}${link.note ? `. ${link.note}` : ''}` : ''}`,
+  };
+}
+
 // Adds findings to a report, worst first, and counts them again.
 export function sortFindings(report, more) {
   const rank = { error: 0, warning: 1, info: 2 }, count = l => report.findings.filter(f => f.level === l).length;

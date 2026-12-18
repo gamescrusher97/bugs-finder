@@ -1,6 +1,6 @@
 {
   "name": "bugs-finder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Checks an Android APK or AAB for store rejections, crashes and leaked keys before you upload it to Google Play or HUAWEI AppGallery. Offline, no dependencies.",
   "type": "module",
   "bin": { "bugs-finder": "bin/bugs-finder.js" },

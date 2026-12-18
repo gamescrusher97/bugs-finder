@@ -6,13 +6,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import vm from 'node:vm';
-import { check, sortFindings } from '../src/check.js';
+import { check, describe, sortFindings } from '../src/check.js';
+import { checkLink } from '../src/link.js';
 import { pickDevice, runOnDevice } from './device.js';
 
 const HELP = `Checks an Android app before you upload it to Google Play or HUAWEI AppGallery.
 Nothing is uploaded: the file never leaves your computer.
 
-  bugs-finder <app.aab | app.apk> [options]
+  bugs-finder <app.aab | app.apk | link> [options]
+
+  A link can be a Google Play page (checks the store page), an APK on a website,
+  or a web page that links to an APK.
 
   --store play|huawei     store to check for (default: play)
   --previous <file>       the build that is live now, to find changes that break the update
@@ -51,8 +55,8 @@ const LIMIT = 8;
 const shorten = list => (list.length > LIMIT ? [...list.slice(0, LIMIT), `and ${list.length - LIMIT} more (see --format json)`] : list);
 
 function text(r, color) {
-  const c = (n, s) => (color ? `\x1b[${n}m${s}\x1b[0m` : s), a = r.app, out = [];
-  out.push(c(1, `${a.package} ${a.versionName} (${a.versionCode})`), c(2, `${a.kind.toUpperCase()}, ${(a.size / 1048576).toFixed(1)} MB, Android SDK ${a.minSdk} to ${a.targetSdk}, checked for ${r.store === 'play' ? 'Google Play' : 'HUAWEI AppGallery'}`));
+  const c = (n, s) => (color ? `\x1b[${n}m${s}\x1b[0m` : s), d = describe(r), out = [];
+  out.push(c(1, d.title), c(2, d.facts));
   for (const level of ['error', 'warning', 'info']) {
     const list = r.findings.filter(f => f.level === level), [mark, n, name] = MARK[level];
     if (list.length) out.push('', c(n, `${name} (${list.length})`));
@@ -67,7 +71,7 @@ function text(r, color) {
 
 function markdown(r) {
   const esc = s => s.replace(/[<>|]/g, m => ({ '<': '&lt;', '>': '&gt;', '|': '\\|' })[m]);
-  const out = [`### ${r.app.package} ${r.app.versionName} (${r.app.versionCode})`, '', `**${r.summary.error} to fix, ${r.summary.warning} to check**`, ''];
+  const out = [`### ${describe(r).title}`, '', `**${r.summary.error} to fix, ${r.summary.warning} to check**`, ''];
   for (const f of r.findings) {
     out.push(`- ${MARK[f.level][0]} **${esc(f.title)}** \`${f.id}\`  `, `  ${esc(f.fix)}${f.source ? ` [Source](${f.source})` : ''}`, ...shorten(f.where).map(w => `  - \`${w.replaceAll('`', "'")}\``));
   }
@@ -86,13 +90,15 @@ async function main() {
   if (o.help || !positionals.length) { console.log(HELP); return o.help ? 0 : 2; }
   const allow = (name, list) => { if (!list.includes(o[name])) throw new Error(`--${name} must be one of: ${list.join(', ')}`); };
   allow('store', ['play', 'huawei']); allow('format', ['text', 'json', 'markdown']); allow('fail-on', ['error', 'warning', 'never']);
-  if (positionals.length > 1) throw new Error('Check one file at a time.');
+  if (positionals.length > 1) throw new Error('Check one file or link at a time.');
 
   const dir = await mkdtemp(join(tmpdir(), 'bugs-finder-')), readers = [];
   try {
     const read = async p => { const r = await fileReader(p); readers.push(r); return r; };
-    const r = await check(await read(positionals[0]), { store: o.store, previous: o.previous ? await read(o.previous) : null, checkScript: scriptChecker(dir) });
+    const link = /^(https?|market):/i.test(positionals[0]), options = { store: o.store, previous: o.previous ? await read(o.previous) : null, checkScript: scriptChecker(dir) };
+    const r = link ? await checkLink(positionals[0], options) : await check(await read(positionals[0]), options);
     if (o.run || o.device) {
+      if (link) throw new Error('--run needs an APK file, not a link.');
       if (r.app.kind !== 'apk') throw new Error('--run needs an APK. Build one with assembleRelease, or make one from the AAB with bundletool.');
       sortFindings(r, await runOnDevice(positionals[0], r.app.package, pickDevice(o.device)));
     }
@@ -106,6 +112,6 @@ async function main() {
 }
 
 main().then(code => { process.exitCode = code; }, e => {
-  console.error(e.code === 'ENOENT' ? `File not found: ${e.path}` : `Could not check the file: ${e.message}`);
+  console.error(e.code === 'ENOENT' ? `File not found: ${e.path}` : `Could not check it: ${e.message}`);
   process.exitCode = 2;
 });

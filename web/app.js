@@ -1,9 +1,8 @@
-import { check } from '../src/check.js';
+import { check, describe } from '../src/check.js';
 
 const $ = id => document.getElementById(id), result = $('result');
 const GROUPS = [['error', 'Must fix'], ['warning', 'Check this'], ['info', 'Good to know']];
 const LIMIT = 8;
-let run = 0;
 
 const reader = file => ({ size: file.size, read: async (o, n) => new Uint8Array(await file.slice(o, o + n).arrayBuffer()) });
 
@@ -27,32 +26,46 @@ function finding(f) {
 }
 
 function show(r) {
-  const { app, summary } = r;
+  const { summary } = r, d = describe(r);
   result.replaceChildren(
-    el('h2', {}, `${app.package} ${app.versionName}`),
-    el('p', { className: 'meta' }, `${app.kind.toUpperCase()}, version code ${app.versionCode}, ${(app.size / 1048576).toFixed(1)} MB, Android SDK ${app.minSdk} to ${app.targetSdk}`),
+    el('h2', {}, d.title),
+    el('p', { className: 'meta' }, d.facts),
     el('p', { className: `verdict ${summary.error ? 'error' : 'ok'}` }, `${summary.error ? `${summary.error} to fix` : 'Nothing that must be fixed'}, ${summary.warning} to check`),
     ...GROUPS.filter(([level]) => summary[level]).flatMap(([level, name]) => [el('h3', {}, name), el('ul', { className: 'findings' }, ...r.findings.filter(f => f.level === level).map(finding))]),
     el('p', { className: 'meta' }, `Store rules as of ${r.rulesUpdated}.`),
   );
 }
 
-async function start() {
-  const file = $('file').files[0], previous = $('previous').files[0], mine = ++run;
-  if (!file) return;
-  $('file-name').textContent = file.name;
-  result.replaceChildren(el('p', {}, 'Checking...'));
-  try {
-    const r = await check(reader(file), { store: document.querySelector('input[name=store]:checked').value, previous: previous ? reader(previous) : null, checkScript });
-    if (mine === run) show(r);
-  } catch (e) {
-    if (mine === run) result.replaceChildren(el('p', { className: 'error' }, `Could not check the file. ${e.message}`));
-  }
+function fail(text) {
+  result.replaceChildren(el('p', { className: 'error' }, text));
 }
 
-document.querySelector('form').addEventListener('change', start);
-const drop = $('drop');
+async function start() {
+  const file = $('file').files[0], previous = $('previous').files[0], button = $('check');
+  if (!file) { fail('Choose an APK or AAB file first.'); $('file').focus(); return; }
+  button.disabled = true;
+  button.textContent = 'Checking...';
+  result.replaceChildren();
+  try {
+    show(await check(reader(file), { store: document.querySelector('input[name=store]:checked').value, previous: previous ? reader(previous) : null, checkScript }));
+  } catch (e) {
+    fail(`Could not check the file. ${e.message}`);
+  }
+  button.disabled = false;
+  button.textContent = 'Check the app';
+  result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}
+
+// A result belongs to what was chosen when the button was pressed, so it goes away when something changes.
+function changed() {
+  $('file-name').textContent = $('file').files[0]?.name ?? 'Choose an APK or AAB file';
+  result.replaceChildren();
+}
+
+const form = document.querySelector('form'), drop = $('drop');
+form.addEventListener('change', changed);
+form.addEventListener('submit', e => { e.preventDefault(); if (!$('check').disabled) start(); });
 for (const t of ['dragenter', 'dragover']) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); });
 for (const t of ['dragleave', 'drop']) drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); });
-drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) { $('file').files = e.dataTransfer.files; start(); } });
-start();
+drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) { $('file').files = e.dataTransfer.files; changed(); } });
+changed();

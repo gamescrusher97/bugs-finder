@@ -8,7 +8,7 @@ By [Games Crusher 97](https://gamescrusher97.com/)
 
 Checks an Android APK or AAB for store rejections, crashes and leaked keys before you upload it to Google Play or HUAWEI AppGallery.
 
-- **Offline.** The file never leaves your computer.
+- **Offline.** A file you check never leaves your computer.
 - **No dependencies.** Plain JavaScript, needs Node.js 22 or newer.
 - **Works on the finished file**, so it also sees what libraries added to your app.
 
@@ -35,6 +35,18 @@ cd bugs-finder
 node bin/bugs-finder.js path/to/app-release.aab
 ```
 
+You can also check an app that is already published, by its link:
+
+```
+node bin/bugs-finder.js "https://play.google.com/store/apps/details?id=com.example.app"
+node bin/bugs-finder.js https://example.com/downloads/app.apk
+```
+
+- **Google Play page:** checks the store page: privacy policy, developer website, app-ads.txt, target SDK and title. Google Play does not give out the app file, so the app itself is not checked.
+- **APK or AAB on a website**, or a page that links to one: downloads the file into memory and runs every check on it.
+
+Only check apps that you made or are allowed to check.
+
 | Option | What it does |
 | --- | --- |
 | `--store play` or `--store huawei` | Store to check for. Default: `play` |
@@ -44,7 +56,7 @@ node bin/bugs-finder.js path/to/app-release.aab
 | `--format text`, `json` or `markdown` | Output format |
 | `--fail-on error`, `warning` or `never` | When to exit with code 1. Default: `error` |
 
-There is also a web page with the same checks, except `--run`. Start any static web server in this folder and open it, for example `python -m http.server`.
+There is also a web page with the same checks for files, except `--run`. Start any static web server in this folder and open it, for example `python -m http.server`.
 
 ## What it finds
 
@@ -82,17 +94,17 @@ There is also a web page with the same checks, except `--run`. Start any static 
 
 ## What it cannot do
 
-It reads the finished file and, with `--run`, taps at random. It does not understand what your app is meant to do, so it cannot find every bug. It does not check your store listing, screenshots or privacy policy. The stores make the final decision, so a clean result is no guarantee.
+It reads the finished file and, with `--run`, taps at random. It does not understand what your app is meant to do, so it cannot find every bug. It does not check screenshots, or whether your texts and your privacy policy are correct. The stores make the final decision, so a clean result is no guarantee.
 
 Store rules change. They are all in [src/rules.js](src/rules.js), each with a link to the official page. If one is out of date, please open an issue or a pull request.
 
 ## Development
 
-`npm test` runs the tests. To add a check, put the fact in `src/rules.js`, the check in `src/check.js`, and a case in `test/check.test.js`.
+`npm test` runs the tests, without internet. To add a check, put the fact in `src/rules.js`, the check in `src/check.js`, and a case in `test/check.test.js`.
 
 ## Privacy
 
-Your app is never uploaded, copied or shared. See the [privacy policy](privacy.html).
+A file you check is never uploaded, copied or shared. See the [privacy policy](privacy.html).
 
 ## Licence
 

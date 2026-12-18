@@ -16,7 +16,11 @@ input { accent-color: var(--accent); }
 .drop span, .previous, footer, .meta { color: var(--soft); font-size: .9rem; }
 .previous { display: block; margin-top: .9rem; }
 .previous input { max-width: 100%; }
-#result { margin-top: 2rem; }
+#check { width: 100%; min-height: 3.25rem; margin-top: 1.25rem; padding: .75rem 1rem; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font: inherit; font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+#check:hover { filter: brightness(1.1); }
+#check:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+#check:disabled { opacity: .6; cursor: progress; }
+#result { margin-top: 2rem; scroll-margin-top: 1rem; }
 h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
 h3 { margin: 1.75rem 0 .5rem; font-size: 1rem; }
 .meta { margin: .1rem 0 0; }

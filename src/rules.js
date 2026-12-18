@@ -5,7 +5,7 @@ export const RULES_UPDATED = '2026-12-19';
 const HELP = 'https://support.google.com/googleplay/android-developer/answer/';
 
 export const TARGET_SDK = {
-  from: '2026-08-31', phone: 36, wear: 35, automotive: 35, tv: 34, xr: 34,
+  from: '2026-08-31', phone: 36, existing: 35, wear: 35, automotive: 35, tv: 34, xr: 34,
   source: HELP + '11926878',
 };
 
@@ -19,6 +19,9 @@ export const APP_BUNDLE = 'https://developer.android.com/guide/app-bundle';
 export const EXPORTED = 'https://developer.android.com/about/versions/12/behavior-changes-12#exported';
 export const FGS = 'https://developer.android.com/about/versions/14/changes/fgs-types-required';
 export const CLEARTEXT = 'https://developer.android.com/privacy-and-security/risks/cleartext-communications';
+export const USER_DATA = HELP + '10144311';
+export const METADATA = HELP + '9898842';
+export const APP_ADS = 'https://support.google.com/admob/answer/9363762';
 export const AD_ID = HELP + '6048248';
 export const HUAWEI_REVIEW = 'https://developer.huawei.com/consumer/en/doc/app/50104-04';
 

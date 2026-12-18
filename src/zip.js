@@ -32,6 +32,7 @@ export async function openZip(reader) {
 
   // Uncompressed bytes of an entry; with `limit`, only the first `limit` bytes.
   async function bytes(entry, limit = Infinity) {
+    if (Math.min(entry.size, limit) > 512 * 1024 * 1024) throw new Error(`${entry.name} is too large to check.`);
     const start = await dataOffset(entry);
     if (entry.method === 0) return reader.read(start, Math.min(entry.csize, limit));
     if (entry.method !== 8) throw new Error(`Unknown compression in ${entry.name}`);
