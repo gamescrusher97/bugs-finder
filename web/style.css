@@ -20,6 +20,8 @@ input { accent-color: var(--accent); }
 #check:hover { filter: brightness(1.1); }
 #check:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 #check:disabled { opacity: .6; cursor: progress; }
+.help { margin: .75rem 0 0; color: var(--soft); font-size: .9rem; }
+.help a { color: var(--accent); }
 #result { margin-top: 2rem; scroll-margin-top: 1rem; }
 h2 { margin: 0; font-size: 1.3rem; overflow-wrap: anywhere; }
 h3 { margin: 1.75rem 0 .5rem; font-size: 1rem; }
