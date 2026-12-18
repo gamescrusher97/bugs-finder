@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bugs Finder: check your Android app before you upload it</title>
+<meta name="description" content="Free check for APK and AAB files: Google Play and HUAWEI AppGallery rules, crashes, leaked keys, 16 KB pages. Your file stays on your computer.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23123c2f'/><path d='M4 8.5l2.7 2.7L12 5.5' stroke='%23fff' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="web/style.css">
+<main>
+  <header>
+    <h1><span class="name">Bugs Finder</span></h1>
+    <p>Check your Android app before you upload it. The file stays on your computer.</p>
+  </header>
+
+  <form>
+    <fieldset>
+      <legend>Where will you upload it?</legend>
+      <label><input type="radio" name="store" value="play" checked> Google Play</label>
+      <label><input type="radio" name="store" value="huawei"> HUAWEI AppGallery</label>
+    </fieldset>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept=".apk,.aab">
+      <strong id="file-name">Choose an APK or AAB file</strong>
+      <span>or drop it here</span>
+    </label>
+    <label class="previous">Previous build, to compare (optional) <input type="file" id="previous" accept=".apk,.aab"></label>
+  </form>
+
+  <section id="result" aria-live="polite"></section>
+
+  <aside class="brand">
+    <img src="web/games-crusher-97.webp" width="132" height="189" alt="Games Crusher 97 logo">
+    <div>
+      <strong>Made by <span class="name">Games Crusher 97</span></strong>
+      <p>Free games, apps and online tools.</p>
+      <p class="links">
+        <a class="button" href="https://gamescrusher97.com/" target="_blank" rel="noopener">Visit gamescrusher97.com</a>
+        <a href="https://ko-fi.com/gamescrusher97" target="_blank" rel="noopener">Support us</a>
+      </p>
+    </div>
+  </aside>
+
+  <footer>
+    <p><a href="privacy.html">Privacy policy</a></p>
+    <p>Free and open source (MIT licence). Not connected to Google or Huawei. The stores make the final decision, so a clean result is no guarantee.</p>
+  </footer>
+</main>
+<script type="module" src="web/app.js"></script>
+</html>
