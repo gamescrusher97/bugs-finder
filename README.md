@@ -29,6 +29,14 @@ Must fix (5)
 
 ## Use it
 
+With Node.js 22 or newer, no install needed:
+
+```
+npx bugs-finder path/to/app-release.aab
+```
+
+Or from the source:
+
 ```
 git clone https://github.com/gamescrusher97/bugs-finder
 cd bugs-finder
